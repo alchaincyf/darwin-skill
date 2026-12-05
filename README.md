@@ -34,6 +34,8 @@ npx skills add alchaincyf/darwin-skill
 
 </div>
 
+> 🌐 **官方图文指南 & 安装速查**：[中文指南 →](https://www.huasheng.ai/skills/darwin-skill/?utm_source=github&utm_medium=readme&utm_campaign=darwin-skill) ｜ [English Guide →](https://www.huasheng.ai/en/skills/darwin-skill/?utm_source=github&utm_medium=readme&utm_campaign=darwin-skill)
+
 ---
 
 > [!NOTE]
