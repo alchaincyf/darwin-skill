@@ -18,7 +18,8 @@ from pathlib import Path
 
 SKIP_DIRS = {".git", "node_modules", "_archive", ".trash", "synced", "__pycache__"}
 WHEN_CUES = ("use when", "use on", "use for", "when ", "trigger", "触发", "时用", "时使用",
-             "时触发", "适用于", "当用户", "说「", "说\"")
+             "时触发", "适用于", "当用户", "说「", "说\"",
+             "cuando", "quand")  # 西语 usar cuando；法语 quand、葡语 quando 都含 quand
 SOFT_WORDS = ("可以考虑", "视情况", "根据情况", "灵活把握", "酌情", "as appropriate", "if needed", "as needed")
 RUNTIME_LOCK = re.compile(r"在 Claude Code 里|Claude Code skill|Claude Code 用户|Cursor only|Codex 中|/plugin install\b")
 HOME_PATH = re.compile(r"(/Users/(?!you\b|me\b|name\b|xxx\b|username\b|user\b|<)[A-Za-z0-9_.-]+/|/home/(?!user\b|<)[a-z0-9_.-]+/|C:\\Users\\(?!<)[A-Za-z0-9_.-]+\\)")
@@ -26,7 +27,8 @@ SECRET = re.compile(r"\b(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{
 RISKY = re.compile(r"\brm\s+(-[a-z]*\s+)*-[a-z]*(r[a-z]*f|f[a-z]*r)|\brm\s+-r\s+-f|git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|push\s+(--force|-f)\b"
                    r"|--no-verify|DROP\s+TABLE|shutil\.rmtree|curl[^\n|]*\|\s*(ba)?sh", re.I)
 GUARD = ("确认", "confirm", "禁止", "不要", "不许", "never", "don't", "do not", "avoid", "禁用", "🔴", "STOP", "CHECKPOINT")
-UNFINISHED = re.compile(r"\bTODO\b|\bTBD\b|\bFIXME\b|【待补】")
+# TODO 只认标记写法（TODO: / TODO( / 行首列表或注释符后 / 行尾），西语 todo 意为「全部」，常大写强调
+UNFINISHED = re.compile(r"\bTODO(?=\s*[:：(（]|\s*$)|^\s*(?:[-*#>]|//|<!--)\s*TODO\b|\bTBD\b|\bFIXME\b|【待补】")
 REF_PATH = re.compile(r"(?<![\w/.-])((?:references|reference|scripts|assets|templates|agents|examples)/[\w./-]+\.[A-Za-z0-9]{1,5})")
 
 
