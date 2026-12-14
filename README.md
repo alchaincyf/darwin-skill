@@ -70,6 +70,22 @@ npx skills add alchaincyf/darwin-skill
 
 ---
 
+## 3.1 自动化加固版（本分支）
+
+核心循环、10 维 rubric、棘轮裁决全部不变。这一版把**执行引擎从 `darwin.py` 换成随 skill 分发的 sh 脚本＋agent 编排**，并对 SKILL.md 做了一轮防呆加固与去重：
+
+| 改动 | 说明 |
+|:---|:---|
+| 引擎 sh 化 | 6 个幂等脚本进 `scripts/`：`locate.sh`（定位/引导/自优化同一性）、`apx.sh`（账本追加，内建 `flock`）、`ledger.sh`（读账）、`capgate.sh`（体积门禁）、`baseref.sh`（还原点）、`state.sh`（状态机）；`screenshot.mjs` 负责卡片截图。agent 按文内 bash 块编排，无 Python 依赖 |
+| SKILL.md 加固 | bash 块逐块补防呆注释与显式判空（占位符自检在 find 之前、MODE 非法默认值、门禁置 0 先行、账本计数 `-1` 哨兵、`&&` 链静默断裂告警等）；重复表述收敛为对 `references/performance.md` 的 `§n` 引用 |
+| 文档归位 | 10 篇支撑文档（eval/card/playbook/parallel/performance/resilience/state/wiki/两份 cookbook 等）统一移入 `references/`，互引用裸文件名；`eval-protocol.md` 并入 `references/eval.md` |
+| 模板与资产恢复 | 三套成果卡片模板回到 `templates/`（供 `card.md` 引用）；`assets/` 补 `chart-ratchet.html` / `chart-ratchet-en.html` |
+| `darwin.py` 保留 | 仍随仓库分发供 3.0 流程使用；3.1 不依赖它，去留交维护者裁定 |
+
+`test-prompts.json` 改为 `must_have` 客观判据结构（prompt 得分＝满分×命中要件数÷要件总数，命中率 <50% 记 blocker）。`.gitignore` 补 `.last-update-check`。
+
+---
+
 ## 核心循环
 
 ![Core Loop](assets/chart-loop.png)

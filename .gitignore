@@ -1,3 +1,13 @@
+# darwin 运行期产物：账本/锁/维基/状态机/测试集/输出——全部 untracked，
+# 与 results.tsv 同规（wiki.md「三页结构」、state.md「状态文件」均声明必须 untracked）。
+# 技能资产（SKILL.md、scripts/*.sh、*.md 资源、templates/、assets/）照常跟踪。
 .last-update-check
 results.tsv
+.results.lock
+state-*.json
+state-*.json.bak
+.state-*.tmp
+wiki/
+tests/
+darwin-out/
 __pycache__/

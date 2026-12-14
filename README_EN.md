@@ -70,6 +70,22 @@ So 3.0 does seven things:
 
 ---
 
+## 3.1 Hardened Edition (this branch)
+
+The core loop, the 10-dimension rubric and the ratchet verdict are unchanged. This edition swaps the **execution engine from `darwin.py` to sh scripts shipped with the skill plus agent orchestration**, and hardens SKILL.md against common paste-and-run failures:
+
+| Change | Details |
+|:---|:---|
+| sh engine | 6 idempotent scripts under `scripts/`: `locate.sh` (locate/bootstrap/self-optimization identity), `apx.sh` (ledger append with built-in `flock`), `ledger.sh` (read ledger), `capgate.sh` (size gate), `baseref.sh` (restore point), `state.sh` (state machine); `screenshot.mjs` renders cards. The agent orchestrates via inline bash blocks; no Python dependency |
+| Hardened SKILL.md | Every bash block gains defensive notes and explicit guards (placeholder check before `find`, invalid default `MODE`, gate cleared up front, `-1` sentinels for ledger counters, silent `&&`-chain breakage alerts, etc.); duplicated prose collapsed into `§n` references to `references/performance.md` |
+| Docs relocated | 10 supporting docs (eval/card/playbook/parallel/performance/resilience/state/wiki/two cookbooks) moved into `references/`, cross-referenced by bare filename; `eval-protocol.md` merged into `references/eval.md` |
+| Templates & assets restored | The three card templates return to `templates/` (referenced by `card.md`); `assets/` gains `chart-ratchet.html` / `chart-ratchet-en.html` |
+| `darwin.py` kept | Still shipped for the 3.0 flow; 3.1 does not depend on it. Keeping or removing is left to the maintainer |
+
+`test-prompts.json` now uses the `must_have` objective-judge structure (prompt score = full score × hits ÷ criteria; hit rate < 50% is a blocker). `.gitignore` gains `.last-update-check`.
+
+---
+
 ## The Core Loop
 
 ![Core Loop](assets/chart-loop-en.png)
