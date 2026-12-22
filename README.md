@@ -197,6 +197,8 @@ skill-creator 还负责从零创建 skill、带结果查看器，那不是达尔
 npx skills add alchaincyf/darwin-skill
 ```
 
+> **唯一来源**：只认GitHub上的`alchaincyf/darwin-skill`。其他账号下的同名skill不是我发布的，内容我没有核对过。
+
 安装后在任何支持 Skill 的 Agent 工具里说：
 
 | 你说 | 它做 | 成本 |

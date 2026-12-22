@@ -197,6 +197,8 @@ skill-creator also creates skills from scratch and ships a results viewer, which
 npx skills add alchaincyf/darwin-skill
 ```
 
+> **One source**: install only from `alchaincyf/darwin-skill` on GitHub. Skills with the same name under other accounts are not published by me, and I have not reviewed them.
+
 Then tell your agent:
 
 | You say | It does | Cost |
