@@ -694,7 +694,7 @@
     <div class="principles-grid">
       <div class="principle"><div class="principle-num">01</div><h3>裁决看产出，不看文档</h3><p>独立agent带新旧两版skill真的做任务，两位评委盲评产出，看到的A/B顺序正好相反。</p></div>
       <div class="principle"><div class="principle-num">02</div><h3>先测对裸模型的增益</h3><p>带skill和不带各跑一次。裸模型已经会的、带了反而更差的，先在报告里说清楚。</p></div>
-      <div class="principle"><div class="principle-num">03</div><h3>平局归短的那版</h3><p>胜多于负，或打平但检查项通过更多，就保留；都打平时，更短才保留。只是「略好」算平。变差或检查项倒退就回滚。</p></div>
+      <div class="principle"><div class="principle-num">03</div><h3>平局归短的那版</h3><p>胜多于负，或打平但检查项通过更多，就保留；都打平时，正文更短才保留。只是「略好」算平，除非所有票都倒向同一边。变差或检查项倒退就回滚。</p></div>
       <div class="principle"><div class="principle-num">04</div><h3>留出集验收</h3><p>测试集分开发集和留出集。改动只看开发集的失败来做，最后用留出集验收，防止迎合测试。</p></div>
       <div class="principle"><div class="principle-num">05</div><h3>事实大于票数</h3><p>评委指出可核实的事实性错误时，先验证再计票。裁决由脚本按固定规则给出。</p></div>
       <div class="principle"><div class="principle-num">06</div><h3>人在回路</h3><p>优化前停一次，验收停一次；基线结果不好时加停一次。验收时展示diff、裁决和留出集结果，由你决定留不留。</p></div>
@@ -738,7 +738,7 @@
     <div class="phases">
       <div class="phase"><div class="phase-id">0<span>准备</span></div><div class="phase-body"><h3>体检与范围</h3><p>零token的脚本体检先筛一遍，确定要进化哪些skill。</p><ol class="phase-steps"><li>运行 scripts/darwin.py check，读出错误、警告、提示</li><li>读results.tsv，回滚过的改法不再试</li><li>在git仓库里就建分支；不在也能跑，回滚靠快照</li></ol></div></div>
       <div class="phase"><div class="phase-id">1<span>测试集</span></div><div class="phase-body"><h3>开发集与留出集</h3><p>没有好测试，优化器就是盲飞。测试带真实输入文件和可核对的检查项，不出问答题。</p><ol class="phase-steps"><li>默认2条开发集加2条留出集</li><li>存进test-prompts.json，标明split、来源、检查项、输入文件</li><li>连同不动区、预计子agent数，一次问完再继续</li></ol></div></div>
-      <div class="phase"><div class="phase-id">2<span>基线实跑</span></div><div class="phase-body"><h3>带skill对裸跑</h3><p>先回答一个问题：这个skill现在到底有没有用。</p><ol class="phase-steps"><li>独立agent带skill和不带各跑一遍开发集</li><li>两位评委盲评产出，脚本计票得出增益；另一个agent按9维读评</li><li>多数负或多数平时停下来问用户，否则直接往下走</li></ol></div></div>
+      <div class="phase"><div class="phase-id">2<span>基线实跑</span></div><div class="phase-body"><h3>带skill对裸跑</h3><p>先回答一个问题：这个skill现在到底有没有用。</p><ol class="phase-steps"><li>独立agent带skill和不带各跑一遍开发集</li><li>一位评委盲评产出，脚本计票得出增益；另一个agent按9维读评</li><li>帮倒忙或没差别时停下来问用户，否则直接往下走</li></ol></div></div>
       <div class="phase"><div class="phase-id">3<span>进化循环</span></div><div class="phase-body"><h3>有依据的改动打成一包</h3><p>默认1轮，最多2轮。改法的优先顺序是删、改、移、加，加的内容要对应一条执行证据。</p><ol class="phase-steps"><li>从没通过的检查项、输掉的执行记录和读评里找依据，一次改完</li><li>新版跑开发集，scripts/darwin.py judge 生成盲评材料</li><li>两位评委盲评，scripts/darwin.py tally 按固定规则裁决并记进results.tsv</li><li>保留，或从快照恢复；输了就拆开，只留依据最硬的几处再试</li></ol></div></div>
       <div class="phase"><div class="phase-id">4<span>验收</span></div><div class="phase-body"><h3>留出集</h3><p>防止只在开发集上变好。</p><ol class="phase-steps"><li>最后保留的版本对原版跑留出集，同样盲评计票</li><li>不通过就建议恢复原版，不看着留出集的结果再改</li><li>给用户看diff、裁决和留出集结果，由他决定留不留</li></ol></div></div>
       <div class="phase"><div class="phase-id">5<span>报告</span></div><div class="phase-body"><h3>固定七段</h3><p>结论、实测、改动、读评、已验证、未验证、剩余风险。</p><ol class="phase-steps"><li>每条结论带证据等级，E0只读文件到E3真实环境实跑</li><li>没跑过的不写成已验证</li><li>优化完成后生成成果卡片</li></ol></div></div>

@@ -49,15 +49,15 @@ npx skills add alchaincyf/darwin-skill
 
 The criterion is the same: what an agent actually produces with the skill. This version changes how the process runs, so it finishes sooner and breaks less.
 
-1. **Mechanical steps go to the script.** Snapshots, input files, a prompt for every subagent, shuffled blind pairs, vote counting, the verdict and rollback are all handled by `scripts/darwin.py`. Each command ends by telling the agent whom to dispatch next and what to say. The agent does three things: judge, edit the skill, dispatch subagents.
+1. **Mechanical steps go to the script.** Snapshots, input files, a prompt for every subagent, shuffled blind pairs, vote counting, the verdict and rollback are all handled by `scripts/darwin.py`. Each step ends by telling the agent whom to dispatch next, what to say, and which command to run once everyone is done. The agent does three things: judge, edit the skill, dispatch subagents.
 2. **Fewer runs.** Edits backed by evidence are bundled and validated together, and split apart only if the bundle loses. One round by default, two at most. Judges go from three to two, and they see A/B in opposite orders. With 2 dev and 2 held-out tests, one round takes 16 subagents and two rounds take 20. The old version took about 25, more when reruns were triggered; one user reached 39 and was still not done after 5 hours ([#31](https://github.com/alchaincyf/darwin-skill/issues/31)).
 3. **Four script bugs fixed.** One "slightly better" vote plus two ties counted as a win; path scrubbing could eat data in the outputs; tests with missing outputs were silently dropped; file timestamps revealed which version was new.
-4. **"Slightly better" no longer counts as a win.** Judges mark each preference as clear or slight, and if both say slight, the test is a tie. In one run of the old version, fixes for two proven documentation errors were reverted because all three judges found the original slightly better on one held-out test. Fixes for proven defects are no longer reverted on held-out results.
+4. **"Slightly better" no longer counts as a win.** Judges mark each preference as clear or slight, and if both say slight, the test is a tie, unless every vote on every test goes the same way. In one run of the old version, fixes for two proven documentation errors were reverted because all three judges found the original slightly better on one held-out test. Fixes for proven defects are no longer reverted on held-out results.
 5. **A way to run without a subagent tool.** Where commands can run, start independent processes from the command line. In GUI products, darwin hands you the lines the script prepared, and you paste each into a new conversation. If neither works, it does only the health check, the read review and fixes for provable defects, and marks the report "not live-tested".
 
 **The same skill, optimized once by each version.** On 2026-12-24 we took an order-cleaning skill with planted defects (two contradictory rules, a reference to a script that does not exist, two sections of filler; 1,475 bytes) and sent an identical request to both versions in Claude Code with Claude Opus 5.6, from start to final report:
 
-| | 3.0.3 | 3.1 |
+| | 3.0.3 | 3.1 release candidate |
 |:---|:---|:---|
 | Time | 14m 30s | 6m 58s |
 | Subagents | 27 | 18 |
@@ -65,9 +65,9 @@ The criterion is the same: what an agent actually produces with the skill. This 
 | Held-out blind review (vs. original) | 0 wins, 1 tie, 1 loss | 0 wins, 2 ties, 0 losses |
 | SKILL.md size | 1,475 → 1,661 bytes | 1,475 → 1,034 bytes |
 
-In DeepSeek's own harness, 3.0.3 dispatched 53 subagents and a 3.1 release candidate dispatched 32. Both runs finished.
+Cheaper models benefit too. In Claude Code with a DeepSeek model, 3.0.3 was still running after 15 minutes and 36 subagents; a 3.1 release candidate finished in 5m 35s with 24. In DeepSeek's own harness, 3.0.3 dispatched 53 subagents and a 3.1 release candidate dispatched 32. Both runs finished.
 
-Limits: one target skill, one run per version per environment, and timing varies with how fast the model is at that moment. After these runs, 3.1 got a few more wording changes to its prompts and blind-review reminders, and the full Opus run was not repeated. Windows and the Doubao desktop app have not been tested.
+Limits: one target skill, one run per version per environment, and timing varies with how fast the model is at that moment. All 3.1 figures come from release candidates; vote-counting rules and prompt wording were refined afterwards. A rerun of the final version reached the same verdict but was interrupted during the held-out stage, so it has no full timing. With Doubao Seed 2.1 Pro, neither version finished within about 15 minutes. Windows and the Doubao desktop app have not been tested.
 
 ---
 
@@ -156,7 +156,7 @@ Two adjustments:
 |:---|:---|:---|
 | 0 Prepare | Health check, read history; create a branch if in a git repo | |
 | 1 Test set | 4 tests by default, half dev and half held-out; real past requests first | 🔴 Asked all at once: tests, protected sections, expected subagent count |
-| 2 Baseline runs | Snapshot; with-skill and bare-model runs, blind-judged for lift; a read review for the 9-dim score | Pauses only if most tests are losses or most are ties |
+| 2 Baseline runs | Snapshot; with-skill and bare-model runs, blind-judged for lift; a read review for the 9-dim score | Pauses only if the skill makes things worse or makes no difference |
 | 3 Evolve | Evidence-backed edits in one bundle: delete, then rewrite, then move, and only then add; real runs, two blind judges, scripted verdict. One round by default, two at most | |
 | 4 Held-out check | Original vs the last kept version on the held-out set | 🔴 Review the diff, verdicts and held-out result |
 | 5 Report | Verdict, live results, edits, read review, verified, not verified, remaining risk | |
@@ -174,10 +174,10 @@ Edits to the description go through a separate trigger test: executors read SKIL
 | Checks regressed on any test, or more losses than wins | Revert |
 | More wins than losses | Keep |
 | Wins equal losses, more checks passed | Keep |
-| Wins equal losses, same checks, new version shorter | Keep |
-| Wins equal losses, same checks, new version not shorter | Revert: edits without evidence do not stay |
+| Wins equal losses, same checks, shorter body | Keep |
+| Wins equal losses, same checks, body not shorter | Revert: edits without evidence do not stay |
 
-Each test has two judges. A win or a loss needs both to pick the same side and at least one to call the gap clear. If they disagree, or both see only a slight edge, it is a tie, with no rerun: run the same version again and a slight edge can flip. When a judge raises a checkable factual objection, it is verified first, and if it holds, the fact decides.
+When two versions are compared, each test has two judges (the bare-model baseline uses one). A win or a loss needs both to pick the same side and at least one to call the gap clear. If they disagree, or both see only a slight edge, it is a tie, with no rerun: run the same version again and a slight edge can flip. The exception is when every vote on every test goes the same way. Then slight edges count, so repeated trimming cannot quietly make a skill worse. Only the body is compared for size; adding trigger phrases to the description does not count as growth. When a judge raises a checkable factual objection, it is verified first, and if it holds, the fact decides.
 
 Reverts use `darwin.py restore`, which restores the last kept version from its snapshot, with or without git.
 

@@ -247,7 +247,7 @@ def scrub(root, secrets, trace=TRACE):
         for pat in pats:
             cleaned = pat.sub("<目录>", cleaned)
         # 相对路径也会露底：in/s0、runs/s1-holdout 这类组名一眼能认出新旧版
-        cleaned = re.sub(r"\b(in|runs)/(?:s\d+|x|bare)(?:-holdout)?\b", r"\1/<组>", cleaned)
+        cleaned = re.sub(r"\b(in|runs)/(?:s\d+|x|bare)(?:-holdout)?(?![\w-])", r"\1/<组>", cleaned)
         if cleaned != text:
             f.write_text(cleaned, encoding="utf-8")
         for n, line in enumerate(cleaned.splitlines(), 1):
@@ -337,12 +337,13 @@ def fill(name, **kw):
     return text
 
 
-def dispatch(paths, who):
+def dispatch(paths, who, then=""):
     many = "，在同一条消息里一次派出、并发执行。每个只给下面对应的一句话：" if len(paths) > 1 else "，只给下面这一句话："
     print(f"\n下一步：派 {len(paths)} 个独立的{who}{many}")
     for p in paths:
         print(f"  完整阅读 {p} ，照里面写的做。")
-    print("等完成通知；没有通知的环境，就直接运行后面那条命令，缺哪份它会指出来。不要自己写循环去查文件。")
+    if then:
+        print(f"交齐后运行：{then}\n等完成通知；没有通知的环境直接运行上面这条，缺哪份它会指出来。不要自己写循环去查文件。")
 
 
 def pick(plan, split, ids=None):
@@ -405,6 +406,7 @@ def cmd_new(args):
     print(f"工作目录 W：{work}")
     print(f"原始版快照：{work / 's0'}（已去掉测试集；不在 git 里时，回滚就用它）")
     print(f"测试集：开发集 {d} 条，留出集 {h} 条")
+    print(f"下一步：darwin.py run {work} x s0")
     print(f"预计子 agent：只评估 {2 * d + 2} 个；优化跑一轮共 {3 * d + 2 * h + 6} 个（分 6 批并发），每多一轮加 {d + 2} 个")
     if d < 2:
         print("提醒：开发集不足 2 条，一条测试的胜负说明不了什么。")
@@ -452,7 +454,9 @@ def cmd_run(args):
                 if g != "x" else "\n不要加载任何skill。\n",
                 FILES_LINE=("输入文件：" + "、".join(files) + "\n") if files else ""), encoding="utf-8")
             prompts.append(pf)
-    dispatch(prompts, "执行者（子 agent）")
+    gs, tail = args.groups, " --split holdout" if args.split == "holdout" else ""
+    then = f"darwin.py judge {w} {gs[0] if len(gs) == 2 else '<上一保留版>'} {gs[-1]}{tail}"
+    dispatch(prompts, "执行者（子 agent）", then + (f"，再运行 darwin.py review {w}" if gs == ["x", "s0"] else ""))
 
 
 def cmd_restore(args):
@@ -466,8 +470,9 @@ def cmd_restore(args):
         (keep / r).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(skill / r, keep / r)
 
-    want, back, gone, failed = files_in(snap), [], [], []
+    want, back, gone, failed = {f for f in files_in(snap) if f.name != "results.tsv"}, [], [], []  # 运行记录不回滚
     later = set().union(*(files_in(d) for d in w.glob("s[0-9]*") if d.is_dir())) - want
+    later = {f for f in later if f.name != "results.tsv"}
     for r in sorted(want | later):
         dst = skill / r
         try:
@@ -528,10 +533,11 @@ def cmd_judge(args):
     make_pairs(ra, rb, w / "blind" / name, w / "keys" / f"{name}.json", n, [t["id"] for t in tests], [w],
                trace=TRACE if a == "x" else VERSIONS)
     ref = w / "blind" / f"{name}-skill自带文件"
-    if b != "x":  # 只给附带文件，不给 SKILL.md：评委评的是产出，不是文档
-        if ref.exists():
-            shutil.rmtree(ref)
-        shutil.copytree(w / b, ref, ignore=shutil.ignore_patterns("SKILL.md", "README*", "tests", "results.tsv"))
+    shutil.rmtree(ref, ignore_errors=True)
+    for g in (a, b):  # 两版的附带文件都放进来，看不出哪份产出来自新版；不给 SKILL.md：评的是产出，不是文档
+        if g != "x":
+            shutil.copytree(w / g, ref, ignore=shutil.ignore_patterns("SKILL.md", "README*", "tests", "results.tsv"),
+                            dirs_exist_ok=True)
     has_ref = ref.is_dir() and any(f.is_file() for f in ref.rglob("*"))
     vdir = w / "votes" / name
     if vdir.exists():
@@ -547,8 +553,7 @@ def cmd_judge(args):
             "judge", DIR=d, TESTS=tl, VOTE=vdir / f"j{j}.json", READABLE=f"{d}、{ref}" if verify else d,
             VERIFY=f"4. 产出里用到的脚本、参数、文件是否真实存在，到 {ref} 核对；在那里找得到就不算虚构。\n" if verify else ""), encoding="utf-8")
         prompts.append(pf)
-    dispatch(prompts, "评委（子 agent）")
-    print(f"交齐后计票：darwin.py tally {w} {a} {b}{' --split holdout' if suf else ''}")
+    dispatch(prompts, "评委（子 agent）", f"darwin.py tally {w} {a} {b}{' --split holdout' if suf else ''} --log \"<一句话说明>\"")
 
 
 def cmd_pair(args):
@@ -584,16 +589,20 @@ def read_ballots(key, votes, totals):
             t = v.get("test")
             if t not in mapping:
                 continue
-            rec = per_test.setdefault(t, {"b": 0, "a": 0, "tie": 0, "clear": 0, "chk_a": [], "chk_b": []})
+            rec = per_test.setdefault(t, {"b": 0, "a": 0, "tie": 0, "clear": set(), "chk_a": [], "chk_b": []})
             prefer = str(v.get("prefer", "")).strip().upper()
             if prefer not in ("A", "B", "TIE"):
                 problems.append(f"{jname} / {t} 的 prefer 是「{v.get('prefer')}」，只能是 A、B 或 tie")
                 continue
             rec[mapping[t].get(prefer, "tie")] += 1
             if prefer != "TIE":
-                is_slight = str(v.get("margin", "")).strip().lower() == "slight"
-                decided, slight = decided + 1, slight + is_slight
-                rec["clear"] += not is_slight
+                margin = str(v.get("margin", "")).strip().lower()
+                if margin not in ("clear", "slight"):
+                    problems.append(f"{jname} / {t} 的 margin 是「{v.get('margin')}」，只能是 clear 或 slight")
+                    continue
+                decided, slight = decided + 1, slight + (margin == "slight")
+                if margin == "clear":
+                    rec["clear"].add(mapping[t][prefer])
             top = totals.get(t)
             raw = [v.get("A_checks_passed"), v.get("B_checks_passed")]
             if top == 0 or (top is None and not any(raw)):
@@ -641,11 +650,16 @@ def cmd_tally(args):
 
     win = lose = tie = 0
     regress = []
+    cast = sum(r["a"] + r["b"] + r["tie"] for r in per_test.values())
+    # 「略好」多半是单次运行的波动，不单独算胜负；但每条测试的每一票都倒向同一边，就不像波动了
+    sweep = len(per_test) > 1 and cast in (sum(r["a"] for r in per_test.values()), sum(r["b"] for r in per_test.values()))
     print("逐条结果（b=新版或带 skill，a=旧版或裸跑；过半评委选同一边、且不全是「略好」，才算胜负）")
+    if sweep:
+        print("所有票都投了同一边，这时「略好」也算数。")
     for t, r in sorted(per_test.items()):
         n = r["a"] + r["b"] + r["tie"]
-        # 「略好」多半是单次运行的波动：同一版重跑一次，胜负就可能反过来
-        res = "平" if not r["clear"] else "胜" if r["b"] * 2 > n else "负" if r["a"] * 2 > n else "平"
+        side = "b" if r["b"] * 2 > n else "a" if r["a"] * 2 > n else ""
+        res = {"b": "胜", "a": "负"}[side] if side and (sweep or side in r["clear"]) else "平"
         win, lose, tie = win + (res == "胜"), lose + (res == "负"), tie + (res == "平")
         chk = ""
         if r["chk_a"] and r["chk_b"]:
@@ -664,12 +678,17 @@ def cmd_tally(args):
     if slight:
         print(f"选了边的 {decided} 票里有 {slight} 票只是略好")
 
-    gain = "多数胜" if win > lose else "多数负" if lose > win else "胜负相当" if win else "多数平"
-    verdict = why = ""
+    helped = win > lose or (win == lose and has_chk and sb > sa)
+    gain = "有用" if helped else "帮倒忙" if lose > win else "有好有坏" if win else "没差别"
+    verdict = why = then = ""
     if old and new:
         o, n = Path(old).stat().st_size, Path(new).stat().st_size
-        print(f"SKILL.md 体积：{o} → {n} 字节（{(n - o) / o:+.0%}）")
-        if regress:
+        bo, bn = body(old), body(new)
+        print(f"SKILL.md 体积：{o} → {n} 字节（{(n - o) / o:+.0%}），其中正文 {len(bo)} → {len(bn)}")
+        rest = [{f: (d / f).read_bytes() for f in files_in(d) if f.name != "SKILL.md"} for d in (Path(old).parent, Path(new).parent)] if plan else [0, 1]
+        if bo == bn and rest[0] == rest[1]:
+            verdict, why = "pending", "只动了 description，盲评看不出好坏，按触发测试裁决"
+        elif regress:
             verdict, why = "revert", f"检查项倒退：{', '.join(regress)}"
         elif win > lose:
             verdict, why = "keep", "更好"
@@ -677,19 +696,25 @@ def cmd_tally(args):
             verdict, why = "revert", "更差"
         elif has_chk and sb > sa:
             verdict, why = "keep", f"胜负打平，检查项多过 {sb - sa:g} 条"
-        elif n < o:
-            verdict, why = "keep", "效果打平且更短"
+        elif len(bn) < len(bo):
+            verdict, why = "keep", "效果打平且正文更短"
         else:
-            verdict, why = "revert", "效果打平又没有变短，没有证据的改动不保留；其中能用命令证明的硬伤修复，恢复后可以单独补回"
+            verdict, why = "revert", "效果打平，正文又没有变短，没有证据的改动不保留；其中能用命令证明的硬伤修复，恢复后可以单独补回"
         print(f"裁决：{verdict}（{why}）")
+        if plan and verdict == "keep":
+            then = "提交这一版。还有没过的检查项就再改一轮，否则验收：" + (
+                f"darwin.py run {w} s0 {b} --split holdout" if pick(plan, "holdout") else "没有留出集，直接给用户看 diff 和裁决")
+        elif plan and verdict == "revert":
+            then = f"darwin.py restore {w} {a}。还有一轮就只留依据最硬的几处再试；不再改就" + ("直接写报告" if a == "s0" else f"拿 {a} 去验收")
     elif kind == "e2-holdout" and args.groups and args.groups[0] != "x":
-        bad = lose > win or (has_chk and sb < sa)
-        verdict, why = ("reject", "留出集变差，改动可能只是迎合了开发集") if bad else ("accept", "留出集没有变差")
+        bad = lose > win or bool(regress)
+        verdict, why = ("reject", f"留出集{'检查项倒退：' + '、'.join(regress) if regress else '变差'}") if bad else ("accept", "留出集没有变差")
         print(f"验收：{'不通过' if bad else '通过'}（{why}）")
+        then = "先看输掉或倒退的那条差在哪，是不是改动造成的，再给用户看" if bad else "给用户看 diff、每轮裁决和留出集结果，由他决定留不留"
     else:
         print(f"增益：{gain}")
         if top and has_chk:
-            cap = 3 if lose > win else 10 if win > lose else 6
+            cap = 3 if lose > win else 10 if helped else 6
             d8 = min(cap, round(sb / top * 10))
         else:
             d8 = 2 if lose > win else 5 if win <= lose else 8 if tie or lose else 10
@@ -697,6 +722,7 @@ def cmd_tally(args):
         if args.work and args.groups[0] == "x":
             total = read_total(w / f"e1-{args.groups[1]}.md", d8)
             print(f"读评总分：{total:g}/100（只用于找毛病）" if total else "读评总分：读评者还没交，或第一行没按格式写分数")
+            then = f"只要评估就写报告；要优化就改 skill，改完 darwin.py run {w} s1" if gain in ("有用", "有好有坏") else "停下来问用户（SKILL.md 第2步的表）"
     if facts:
         print("\n⚠ 有评委提出可核实的事实性指控。先去验证，成立则以事实为准，不看票数：")
         for f in facts:
@@ -706,6 +732,14 @@ def cmd_tally(args):
         note = (f"{'→'.join(args.groups)}：" if args.groups else "") + args.log + (f"；检查项{sa:g}→{sb:g}" + (f"/{top}" if top else "") if has_chk else "") + (f"；{why}" if why else "")
         write_log(name, plan["skill"] if plan else None, score, verdict or "baseline", note, kind,
                   Path(args.work).expanduser() if args.work else None)
+    if then:
+        print(f"\n下一步：{then}")
+
+
+def body(path):
+    """SKILL.md 去掉 frontmatter 的正文；补触发词会让 description 变长，不该算成正文变长。"""
+    text = Path(path).read_bytes().replace(b"\r\n", b"\n")
+    return re.sub(rb"\A---\n.*?\n---\n", b"", text, count=1, flags=re.S).strip()
 
 
 WEIGHTS = {1: 7, 2: 12, 3: 12, 4: 6, 5: 18, 6: 4, 7: 12, 8: 23, 9: 6}
