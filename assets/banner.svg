@@ -36,7 +36,7 @@
   <rect x="60" y="350" width="760" height="1" fill="#FFFFFF" opacity="0.15"/>
 
   <!-- CATEGORY -->
-  <text x="80" y="88" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#D4532B">AGENT SKILL · VERSION 3.0</text>
+  <text x="80" y="88" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#D4532B">AGENT SKILL · VERSION 3.1</text>
 
   <!-- MAIN TITLE -->
   <text x="80" y="178" font-family="'Inter', system-ui, sans-serif" font-size="88" font-weight="900" fill="#FFFFFF" letter-spacing="-2">达尔文.skill</text>

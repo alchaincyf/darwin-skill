@@ -14,16 +14,16 @@ English | **[中文](README.md)**
 
 <div align="center">
 
-# darwin.skill 3.0
+# darwin.skill 3.1
 
 **Evolve your Agent Skills the way you train models.**
 
 Inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch). Autonomous experiment loops, applied to skills. A ratchet that only turns forward.
 
-**v3.0** · 2026-11 · The ratchet now judges what a skill *does*, not how its document reads.
+**v3.1** · 2026-12 · Mechanical steps move to a script and runs need fewer subagents; blind-judged real outputs still decide what stays.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0-blue.svg)](#whats-new-in-30)
+[![Version](https://img.shields.io/badge/version-3.1-blue.svg)](#whats-new-in-31)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Compatible-blueviolet)](https://skills.sh)
 [![Skills](https://img.shields.io/badge/skills.sh-Compatible-green)](https://skills.sh)
 [![Microsoft SkillOpt](https://img.shields.io/badge/Microsoft_SkillOpt-Listed_Integration-0078D4?logo=microsoft&logoColor=white)](https://github.com/microsoft/SkillOpt)
@@ -42,6 +42,32 @@ npx skills add alchaincyf/darwin-skill
 > **🤝 Microsoft Research lists darwin-skill among SkillOpt's integrations.**
 > On 2026-06-03, the [SkillOpt repo](https://github.com/microsoft/SkillOpt) noted:
 > *"gbrain, gbrain-evals, and **darwin-skill** have all integrated SkillOpt."*
+
+---
+
+## What's New in 3.1
+
+The criterion is the same: what an agent actually produces with the skill. This version changes how the process runs, so it finishes sooner and breaks less.
+
+1. **Mechanical steps go to the script.** Snapshots, input files, a prompt for every subagent, shuffled blind pairs, vote counting, the verdict and rollback are all handled by `scripts/darwin.py`. Each command ends by telling the agent whom to dispatch next and what to say. The agent does three things: judge, edit the skill, dispatch subagents.
+2. **Fewer runs.** Edits backed by evidence are bundled and validated together, and split apart only if the bundle loses. One round by default, two at most. Judges go from three to two, and they see A/B in opposite orders. With 2 dev and 2 held-out tests, one round takes 16 subagents and two rounds take 20. The old version took about 25, more when reruns were triggered; one user reached 39 and was still not done after 5 hours ([#31](https://github.com/alchaincyf/darwin-skill/issues/31)).
+3. **Four script bugs fixed.** One "slightly better" vote plus two ties counted as a win; path scrubbing could eat data in the outputs; tests with missing outputs were silently dropped; file timestamps revealed which version was new.
+4. **"Slightly better" no longer counts as a win.** Judges mark each preference as clear or slight, and if both say slight, the test is a tie. In one run of the old version, fixes for two proven documentation errors were reverted because all three judges found the original slightly better on one held-out test. Fixes for proven defects are no longer reverted on held-out results.
+5. **A way to run without a subagent tool.** Where commands can run, start independent processes from the command line. In GUI products, darwin hands you the lines the script prepared, and you paste each into a new conversation. If neither works, it does only the health check, the read review and fixes for provable defects, and marks the report "not live-tested".
+
+**The same skill, optimized once by each version.** On 2026-12-24 we took an order-cleaning skill with planted defects (two contradictory rules, a reference to a script that does not exist, two sections of filler; 1,475 bytes) and sent an identical request to both versions in Claude Code with Claude Opus 5.6, from start to final report:
+
+| | 3.0.3 | 3.1 |
+|:---|:---|:---|
+| Time | 14m 30s | 6m 58s |
+| Subagents | 27 | 18 |
+| Contradictory rules, missing script | Fixed, then reverted; still there at delivery | Both fixed |
+| Held-out blind review (vs. original) | 0 wins, 1 tie, 1 loss | 0 wins, 2 ties, 0 losses |
+| SKILL.md size | 1,475 → 1,661 bytes | 1,475 → 1,034 bytes |
+
+In DeepSeek's own harness, 3.0.3 dispatched 53 subagents and a 3.1 release candidate dispatched 32. Both runs finished.
+
+Limits: one target skill, one run per version per environment, and timing varies with how fast the model is at that moment. After these runs, 3.1 got a few more wording changes to its prompts and blind-review reminders, and the full Opus run was not repeated. Windows and the Doubao desktop app have not been tested.
 
 ---
 
@@ -89,9 +115,9 @@ Conventional skill review looks at the document: format, numbered steps, reachab
 | autoresearch | darwin.skill | Why this mapping |
 |:---|:---|:---|
 | `program.md` | darwin's SKILL.md | Defines the evaluation criteria and constraints |
-| `train.py` | Each SKILL.md being evolved | The asset under optimization; one hypothesis per round |
+| `train.py` | Each SKILL.md being evolved | The asset under optimization, and the only thing edited; evidence-backed edits are bundled each round |
 | `val_bpb` | Win/tie/loss from blind comparison of real outputs | A loss is repeatable; an LLM score is not, so darwin compares pairs and never absolute scores |
-| `git ratchet` | keep / revert | Only commits proven better by real runs survive |
+| `git ratchet` | keep / revert | Better versions stay; on a tie, only a shorter one does |
 | `test set` | test-prompts.json, split into dev and held-out | Confirms the gain is real, not test-fitting |
 | Fully autonomous | **Human in the loop** | Skill quality is subtler than a loss value |
 
@@ -101,17 +127,17 @@ Conventional skill review looks at the document: format, numbered steps, reachab
 
 | # | Principle | Description |
 |:---|:---|:---|
-| 01 | **Single editable asset** | One hypothesis per round, so gains are attributable |
+| 01 | **Single editable asset** | One skill at a time. Evidence-backed edits are validated as a bundle, and split apart if it loses |
 | 02 | **Dual evaluation** | Read the document to find problems; run tasks to decide |
-| 03 | **Ratchet** | Keep only edits that real runs prove better; revert the rest |
+| 03 | **Ratchet** | Keep edits that run better, or tie and are shorter; revert the rest |
 | 04 | **Independent scoring** | Executors and judges are separate subagents; judges never know which output is new |
-| 05 | **Human in the loop** | Three pauses: the test set, the baseline, and after each skill |
+| 05 | **Human in the loop** | One pause before optimizing and one at acceptance, plus one more if the baseline looks bad |
 
 ---
 
 ## 9-Dimension Evaluation Rubric
 
-100 points, same weights as 2.x. In 3.0 its job is diagnosis and triage: the total says which skill to fix first, the dimensions say where the problem probably is. It does not decide whether an edit stays.
+100 points, same weights as 2.x. Since 3.0 its job is diagnosis and triage: the total says which skill to fix first, the dimensions say where the problem probably is. It does not decide whether an edit stays, and the skill is not re-scored after editing.
 
 ![Evaluation Rubric](assets/chart-rubric-en.png)
 
@@ -128,27 +154,32 @@ Two adjustments:
 
 | Phase | What happens | Human checkpoint |
 |:---|:---|:---|
-| 0 Prepare | Health check, branch, snapshot, read history, agree on protected sections | |
-| 1 Test set | At least 4 tests, half dev and half held-out; real past requests first | 🔴 Confirm tests |
-| 2 Baseline runs | With-skill and bare-model runs, blind-judged for lift; a read review for the 9-dim score | 🔴 Confirm scorecard and direction |
-| 3 Evolve | One hypothesis per round: delete, then rewrite, then move, and only then add; real runs, three blind judges, scripted verdict | |
-| 4 Held-out check | Original vs final on the held-out set; trigger test and real-environment run where needed | 🔴 Review the diff |
-| 5 Report | Verdict, score, live results, edits, verified, not verified, remaining risk | |
+| 0 Prepare | Health check, read history; create a branch if in a git repo | |
+| 1 Test set | 4 tests by default, half dev and half held-out; real past requests first | 🔴 Asked all at once: tests, protected sections, expected subagent count |
+| 2 Baseline runs | Snapshot; with-skill and bare-model runs, blind-judged for lift; a read review for the 9-dim score | Pauses only if most tests are losses or most are ties |
+| 3 Evolve | Evidence-backed edits in one bundle: delete, then rewrite, then move, and only then add; real runs, two blind judges, scripted verdict. One round by default, two at most | |
+| 4 Held-out check | Original vs the last kept version on the held-out set | 🔴 Review the diff, verdicts and held-out result |
+| 5 Report | Verdict, live results, edits, read review, verified, not verified, remaining risk | |
+
+Edits to the description go through a separate trigger test: executors read SKILL.md directly, so blind judging cannot tell a better description from a worse one.
 
 ---
 
 ## How the Ratchet Decides
 
-`darwin.py tally` applies four rules. The main agent does not weigh in:
+`darwin.py tally` applies fixed rules. The main agent does not weigh in:
 
 | Blind result | Verdict |
 |:---|:---|
-| More wins than losses, no check regressed | Keep |
-| Tie, new version shorter | Keep |
-| Tie, new version not shorter | Revert |
-| More losses than wins, or a check regressed | Revert |
+| Checks regressed on any test, or more losses than wins | Revert |
+| More wins than losses | Keep |
+| Wins equal losses, more checks passed | Keep |
+| Wins equal losses, same checks, new version shorter | Keep |
+| Wins equal losses, same checks, new version not shorter | Revert: edits without evidence do not stay |
 
-When the margin is one test and judges disagree, those tests are rerun for both versions before deciding. Reverts use `git revert`, so history is preserved.
+Each test has two judges. A win or a loss needs both to pick the same side and at least one to call the gap clear. If they disagree, or both see only a slight edge, it is a tie, with no rerun: run the same version again and a slight edge can flip. When a judge raises a checkable factual objection, it is verified first, and if it holds, the fact decides.
+
+Reverts use `darwin.py restore`, which restores the last kept version from its snapshot, with or without git.
 
 ---
 
@@ -172,9 +203,9 @@ The run also exposed three holes in the evaluation protocol itself, fixed before
 
 ## How This Differs from skill-creator's Evals
 
-Anthropic's skill-creator already runs with-skill against a baseline, grades assertions, and has a blind comparator. On the evaluation side, darwin 3.0 adds:
+Anthropic's skill-creator already runs with-skill against a baseline, grades assertions, and has a blind comparator. On the evaluation side, darwin adds:
 
-| | skill-creator | darwin 3.0 |
+| | skill-creator | darwin 3.1 |
 |:---|:---|:---|
 | Blind comparison | Optional advanced step | Required for every verdict; random A/B order, transcripts and path clues removed |
 | Keep or revert | A person decides after viewing results | A script applies fixed rules, then a person reviews |
@@ -204,9 +235,11 @@ Then tell your agent:
 | You say | It does | Cost |
 |:---|:---|:---|
 | "health-check all my skills" | Runs the check script, returns a ranked table | About zero |
-| "evaluate skill X" | Real runs against the bare model, a 9-dim scorecard, no edits | About 6 subagent runs |
-| "optimize skill X" | The full evolution cycle | 20-odd subagent runs |
+| "evaluate skill X" | Real runs against the bare model, a 9-dim scorecard, no edits | 6 subagents |
+| "optimize skill X" | The full evolution cycle | 16 subagents for one round, 20 for two |
 | "retest X" | Reruns the saved tests after a model upgrade | Same as evaluate |
+
+Subagent counts assume 2 dev and 2 held-out tests; more tests cost more.
 
 The health check also runs directly:
 
@@ -218,16 +251,16 @@ Can't access GitHub? Download the zip: [darwin-skill.zip](https://pub-161ae4b5ed
 
 Notes:
 
-- Run evolution inside a git repository, and commit or stash your local edits to the skill first, so darwin can keep or revert its experiments cleanly.
-- Real runs need an environment that can spawn independent subagents. Without one, darwin does only the health check and the read review, and says so in the report.
+- Preferably run evolution inside a git repository, and commit or stash your local edits to the skill first, so experiments do not mix with your own changes. It also works outside git: rollback uses snapshots.
+- Real runs need agents that are independent of each other. Without a subagent tool, darwin can start independent processes from the command line, or ask you to paste prompts into new conversations. If neither works, it does only the health check, the read review and fixes for provable defects, and marks the report "not live-tested".
 - Tests never perform outward actions (publish, push, send messages) on their own. Such tests are listed as not verified and left to you.
-- darwin stops after each skill to show you the diff. Read it, especially when the skill involves shell commands, git, credentials or publishing.
+- When any edit is kept, darwin stops to show you the diff. Read it, especially when the skill involves shell commands, git, credentials or publishing.
 
 ---
 
 ## Known Limits
 
-- A handful of tests per skill can only detect large differences. Small gains drown in run-to-run variance; in 3.0 they are judged a tie and reverted. That is a deliberate trade.
+- A handful of tests per skill can only detect large differences. Small gains drown in run-to-run variance and often come out as ties; a tie that is not shorter is reverted. That is a deliberate trade.
 - Judges are still LLMs. Pairwise comparison and random order cancel some bias, not all.
 - The trigger test is a simulation and differs from each runtime's real loading logic.
 

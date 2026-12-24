@@ -1,17 +1,18 @@
-# 3.0的证据
+# 3.x的证据
 
-达尔文3.0每一条新规则背后的依据。论文一律认编号；数字取自论文正文，核对日期2026-11-14。2.x的依据见[skilllens-evidence.md](skilllens-evidence.md)。
+达尔文3.x每一条规则背后的依据。论文一律认编号；数字取自论文正文，核对日期2026-11-14。2.x的依据见[skilllens-evidence.md](skilllens-evidence.md)。
 
 ## 规则与依据对照
 
-| 3.0的规则 | 依据 |
+| 规则 | 依据 |
 |---|---|
 | 棘轮裁决看实跑产出，不看文档 | ACES、Skill Issue、本项目的真机记录 |
 | 带skill对裸跑的增益是第一指标 | ACES（Skill Lift）、SkillsBench、Anthropic的skill编写指南 |
 | 留出集验收 | SkillOpt、Skill Issue |
 | 严格更好才保留，平局归短的那版 | SkillOpt、SkillsBench |
 | 改法顺序：删、改、移、加 | SkillsBench、Skill Issue、138K、Anthropic的skill编写指南 |
-| 盲评随机A/B顺序 | SSO |
+| 盲评随机A/B顺序，两位评委看到的顺序相反 | SSO |
+| 有依据的改动打包验证，输了再拆；机械步骤交给脚本 | issue #31、3.1的对照实跑 |
 | 事实大于票数 | 本项目的真机记录 |
 | 触发测试带邻居skill | ACES、138K |
 | 模型升级后复测 | ACES |
@@ -95,7 +96,7 @@ Zhang等，*What Keeps Agent Skills from Being Reusable? Evidence from 138K SKIL
 | 带skill对基线实跑 | 有 | 有 |
 | 盲评 | 可选的进阶项 | 每次裁决必做，逐评委逐测试随机顺序 |
 | 保留还是回滚 | 人看结果后决定 | 脚本按固定规则裁决，再交人审 |
-| 平局 | 无规则 | 平局归短的那版 |
+| 平局 | 无规则 | 检查项多的那版，否则短的那版 |
 | 留出集 | 只用于description优化 | 正文改动也要过留出集 |
 | 事实性指控 | 无规则 | 先验证，事实大于票数 |
 | 触发测试 | 只看目标skill | 带邻居skill一起测 |

@@ -82,7 +82,7 @@
     stroke-width: 18;
     stroke-linecap: round;
     stroke-dasharray: 534;
-    stroke-dashoffset: 69;
+    stroke-dashoffset: 534;
     transform: rotate(-90deg);
     transform-origin: center;
     filter: drop-shadow(0 2px 8px rgba(232,89,12,0.3));
@@ -134,39 +134,44 @@
     color: #E8590C;
   }
   .hero-journey {
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 500;
-    color: #666;
+    color: #999;
     line-height: 1.5;
   }
-  .hero-journey strong {
-    color: #1A1A1A;
-    font-weight: 700;
+  .compare-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
   }
-  .delta-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+  .compare-item {
+    min-width: 104px;
+    background: #F0EAE0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    text-align: center;
+  }
+  .compare-item.after {
     background: #E8590C;
     color: #fff;
-    padding: 10px 28px;
-    border-radius: 12px;
-    font-size: 42px;
-    font-weight: 900;
-    font-family: 'Inter', sans-serif;
-    letter-spacing: -0.02em;
-    width: fit-content;
     box-shadow: 0 4px 16px rgba(232,89,12,0.3);
   }
-  .delta-badge-label {
-    font-size: 16px;
-    font-weight: 700;
-    opacity: 0.9;
-    font-family: 'Noto Sans SC', sans-serif;
-    letter-spacing: 0;
+  .compare-num {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.02em;
   }
+  .compare-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #888;
+    white-space: nowrap;
+  }
+  .compare-item.after .compare-label { color: rgba(255,255,255,0.9); }
 
-  /* ===== 3. 最大突破区 ===== */
+  /* ===== 3. 实测与体积 ===== */
   .breakthrough-section {
     padding: 0 48px;
     display: flex;
@@ -214,7 +219,7 @@
     margin-bottom: 12px;
   }
   .breakthrough-from {
-    font-size: 36px;
+    font-size: 28px;
     font-weight: 400;
     opacity: 0.5;
     font-family: 'Inter', sans-serif;
@@ -226,7 +231,7 @@
     opacity: 0.5;
   }
   .breakthrough-to {
-    font-size: 52px;
+    font-size: 40px;
     font-weight: 900;
     font-family: 'Inter', sans-serif;
     line-height: 1;
@@ -239,11 +244,11 @@
     font-weight: 700;
     font-family: 'Inter', sans-serif;
   }
-  .breakthrough-card.primary .breakthrough-pct {
-    color: rgba(255,255,255,0.85);
-  }
-  .breakthrough-card.secondary .breakthrough-pct {
-    color: #2B8A3E;
+  .breakthrough-record {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.3;
+    font-family: 'Inter', 'Noto Sans SC', sans-serif;
   }
   .breakthrough-story {
     font-size: 15px;
@@ -258,16 +263,9 @@
     color: #666;
   }
 
-  /* ===== 4. 全维度速览 ===== */
+  /* ===== 4. 验收与过程 ===== */
   .dims-section {
-    padding: 32px 48px 0;
-  }
-  .dims-header {
-    font-size: 15px;
-    font-weight: 700;
-    color: #999;
-    letter-spacing: 0.08em;
-    margin-bottom: 18px;
+    padding: 20px 48px 0;
   }
   .dims-grid {
     display: grid;
@@ -282,15 +280,6 @@
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    position: relative;
-    transition: background 0.2s;
-  }
-  .dim-cell.hot {
-    background: #FFF0E6;
-    border: 2px solid rgba(232,89,12,0.2);
-  }
-  .dim-cell.warm {
-    background: #F5EEE4;
   }
   .dim-name {
     font-size: 13px;
@@ -299,56 +288,24 @@
     text-align: center;
     white-space: nowrap;
   }
-  .dim-score-row {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .dim-score {
-    font-size: 32px;
+  .dim-value {
+    font-size: 22px;
     font-weight: 900;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Sans SC', sans-serif;
     color: #1A1A1A;
-    line-height: 1;
+    line-height: 1.3;
+    text-align: center;
   }
-  .dim-cell.hot .dim-score {
-    color: #E8590C;
-  }
-  .dim-old-score {
-    font-size: 15px;
+  .dim-note {
+    font-size: 12px;
     font-weight: 500;
-    color: #BBB;
-    font-family: 'Inter', sans-serif;
-    text-decoration: line-through;
-    text-decoration-color: #CCC;
-  }
-  .dim-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
-    font-family: 'Inter', sans-serif;
-    padding: 2px 8px;
-    border-radius: 6px;
-    line-height: 1;
-  }
-  .dim-arrow.up-big {
-    background: #E8590C;
-    color: #fff;
-  }
-  .dim-arrow.up-mid {
-    background: rgba(232,89,12,0.15);
-    color: #E8590C;
-  }
-  .dim-arrow.up-small {
-    background: rgba(43,138,62,0.1);
-    color: #2B8A3E;
+    color: #999;
+    text-align: center;
   }
 
   /* ===== 5. 改进摘要 ===== */
   .summary-section {
-    padding: 28px 48px 0;
+    padding: 28px 48px 32px;
   }
   .summary-header {
     font-size: 15px;
@@ -443,13 +400,25 @@
 </style>
 </head>
 <body>
-<!-- 达尔文3.0成果卡片。替换带 data-field 的元素文本，数字只能来自 results.tsv 和 darwin.py tally 的输出：
-  date / skill-name / skill-id / evidence（证据等级，如 E2 实跑验证）
-  score-before / score-after / score-delta（9维总分；同时把 .ring-progress 的 stroke-dashoffset 改成 534 × (1 − score-after/100) 取整）
-  top1-*：检查项通过（from、to 填通过率分数如 5/8，pct 填变化，story 填对裸跑增益的胜平负）
-  top2-*：SKILL.md 体积（from、to 填行数，pct 填变化，story 填保留与回滚的轮数、留出集结果）
-  九维度网格：每格 .dim-old-score 和 .dim-score 填该维度改前改后得分，.dim-arrow 填差值
-  improve-1/2/3：三条保留下来的改动，各带一句证据
+<!-- 达尔文成果卡片。把每个 data-field 元素的文本换成实际值，没有的留「—」。
+  每个字段只出现一次；圆环、圆环中间的数由页尾脚本从字段算出，不用手改。
+  取值只能来自 results.tsv（下称 TSV）和 darwin.py tally 的输出（下称 tally）：
+
+  date            日期，如 2026.12.24           TSV：该 skill 最后一行的 timestamp
+  skill-name      skill 名                      TSV：skill 列
+  evidence        证据等级，如 E2 实跑验证      TSV：该 skill 各行 eval_mode 里到过的最高一级
+  checks-total    检查项总数（三个数的共用分母） TSV：基线行 note「检查项 5/8」的分母（开发集）
+  checks-bare     裸跑通过数                    tally：裸跑对原始版，「检查项通过合计」的 a
+  checks-before   进化前通过数                  tally：同一次计票的 b
+  checks-after    进化后通过数                  tally：最后一个 keep 轮的 b；一轮都没保留就等于 checks-before
+  lift            带 skill 对裸跑，如 2 胜 1 平 0 负   tally：裸跑对原始版的「合计」行
+  holdout         留出集，原始版对最终版的胜平负  tally：留出集计票的「合计」行；没跑就留「—」
+  size-from       进化前 SKILL.md 字节数        tally：第一个 keep 轮「SKILL.md 体积」行箭头左边
+  size-to         进化后 SKILL.md 字节数        tally：最后一个 keep 轮同一行箭头右边
+  size-pct        体积变化百分比，如 −14%       由上面两个数算：(to − from) ÷ from
+  rounds          如 保留 2 轮，回滚 1 轮       TSV：status 为 keep、revert 的行数
+  read-score      进化前的 9 维读评分（可选）   TSV：基线行 new_score；只用于找毛病，不填进化后的分
+  improve-1/2/3   三条保留下来的改动，各带一句证据   TSV：keep 行的 dimension 和 note
 -->
 
 <div class="card">
@@ -457,13 +426,13 @@
   <!-- 1. 顶部品牌条 -->
   <div class="brand-bar">
     <div class="brand-name">Darwin<span class="dot">.</span>skill</div>
-    <div class="brand-date" data-field="date">2026.04.14</div>
+    <div class="brand-date" data-field="date">—</div>
   </div>
 
   <!-- 2. 核心成就区 -->
   <div class="hero-section">
     <div class="ring-container">
-      <svg viewBox="0 0 200 200" width="280" height="280">
+      <svg viewBox="0 0 200 200" width="280" height="280" style="overflow:visible">
         <defs>
           <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#E8590C"/>
@@ -477,129 +446,72 @@
       </svg>
       <div class="ring-center">
         <div>
-          <span class="ring-score" data-field="score-after">87</span><span class="ring-max">/100</span>
+          <span class="ring-score"></span><span class="ring-max">/<span data-field="checks-total">—</span></span>
         </div>
-        <div class="ring-label">质量总分</div>
+        <div class="ring-label">进化后通过检查项</div>
       </div>
     </div>
 
     <div class="hero-text">
       <div class="hero-title">
         我的Skill进化报告<br>
-        <span class="hero-skill-name" data-field="skill-name">审校降AI味</span>
+        <span class="hero-skill-name" data-field="skill-name">—</span>
       </div>
-      <div class="hero-journey">
-        从 <strong data-field="score-before">72</strong> 分进化到 <strong>87</strong> 分<br>
-        <span style="color:#999;font-size:14px;"><span data-field="skill-id">huashu-proofreading</span> · <span data-field="evidence">E2 实跑验证</span></span>
-      </div>
-      <div class="delta-badge">
-        <span data-field="score-delta">+15</span>
-        <span class="delta-badge-label">分</span>
+      <div class="hero-journey">检查项通过数 · 证据等级 <span data-field="evidence">—</span></div>
+      <div class="compare-row">
+        <div class="compare-item">
+          <div class="compare-num" data-field="checks-bare">—</div>
+          <div class="compare-label">裸跑</div>
+        </div>
+        <div class="compare-item">
+          <div class="compare-num" data-field="checks-before">—</div>
+          <div class="compare-label">进化前</div>
+        </div>
+        <div class="compare-item after">
+          <div class="compare-num" data-field="checks-after">—</div>
+          <div class="compare-label">进化后</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. 最大突破区 -->
+  <!-- 3. 实测与体积 -->
   <div class="breakthrough-section">
     <div class="breakthrough-card primary">
       <div class="breakthrough-label">实测</div>
-      <div class="breakthrough-dim" data-field="top1-name">检查项通过</div>
-      <div class="breakthrough-score-row">
-        <span class="breakthrough-from" data-field="top1-from">5/8</span>
-        <span class="breakthrough-arrow">&rarr;</span>
-        <span class="breakthrough-to" data-field="top1-to">7/8</span>
-      </div>
-      <div class="breakthrough-pct" data-field="top1-pct">+2 项</div>
-      <div class="breakthrough-story" data-field="top1-story">对裸模型实跑：2 胜 1 平 0 负</div>
+      <div class="breakthrough-dim">带skill对裸跑</div>
+      <div class="breakthrough-record" data-field="lift">—</div>
+      <div class="breakthrough-story">同一批任务，盲评谁的产出更好</div>
     </div>
     <div class="breakthrough-card secondary">
       <div class="breakthrough-label">体积</div>
-      <div class="breakthrough-dim" data-field="top2-name">SKILL.md 行数</div>
+      <div class="breakthrough-dim">SKILL.md 字节数</div>
       <div class="breakthrough-score-row">
-        <span class="breakthrough-from" data-field="top2-from">412</span>
+        <span class="breakthrough-from" data-field="size-from">—</span>
         <span class="breakthrough-arrow">&rarr;</span>
-        <span class="breakthrough-to" data-field="top2-to">356</span>
+        <span class="breakthrough-to" data-field="size-to">—</span>
       </div>
-      <div class="breakthrough-pct" data-field="top2-pct">−14%</div>
-      <div class="breakthrough-story" data-field="top2-story">保留 2 轮，回滚 1 轮；留出集 1 胜 1 平 0 负</div>
+      <div class="breakthrough-story">变化 <span data-field="size-pct">—</span></div>
     </div>
   </div>
 
-  <!-- 4. 全维度速览 -->
+  <!-- 4. 验收与过程 -->
   <div class="dims-section">
-    <div class="dims-header">九维度全景</div>
     <div class="dims-grid">
-      <div class="dim-cell warm">
-        <div class="dim-name">元数据</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">6</span>
-          <span class="dim-score">8</span>
-        </div>
-        <span class="dim-arrow up-mid">+2</span>
-      </div>
-      <div class="dim-cell hot">
-        <div class="dim-name">工作流</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">5</span>
-          <span class="dim-score">8</span>
-        </div>
-        <span class="dim-arrow up-big">+3</span>
-      </div>
-      <div class="dim-cell hot">
-        <div class="dim-name">失败模式</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">4</span>
-          <span class="dim-score">7</span>
-        </div>
-        <span class="dim-arrow up-big">+3</span>
+      <div class="dim-cell">
+        <div class="dim-name">留出集</div>
+        <div class="dim-value" data-field="holdout">—</div>
+        <div class="dim-note">最终版对原始版，只跑一次</div>
       </div>
       <div class="dim-cell">
-        <div class="dim-name">检查点</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">6</span>
-          <span class="dim-score">7</span>
-        </div>
-        <span class="dim-arrow up-small">+1</span>
-      </div>
-      <div class="dim-cell hot">
-        <div class="dim-name">具体性</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">5</span>
-          <span class="dim-score">9</span>
-        </div>
-        <span class="dim-arrow up-big">+4</span>
+        <div class="dim-name">进化轮次</div>
+        <div class="dim-value" data-field="rounds">—</div>
+        <div class="dim-note">没有证据的改动不保留</div>
       </div>
       <div class="dim-cell">
-        <div class="dim-name">资源整合</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">7</span>
-          <span class="dim-score">8</span>
-        </div>
-        <span class="dim-arrow up-small">+1</span>
-      </div>
-      <div class="dim-cell warm">
-        <div class="dim-name">整体架构</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">6</span>
-          <span class="dim-score">8</span>
-        </div>
-        <span class="dim-arrow up-mid">+2</span>
-      </div>
-      <div class="dim-cell hot">
-        <div class="dim-name">实测表现</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">5</span>
-          <span class="dim-score">8</span>
-        </div>
-        <span class="dim-arrow up-big">+3</span>
-      </div>
-      <div class="dim-cell">
-        <div class="dim-name">反例黑名单</div>
-        <div class="dim-score-row">
-          <span class="dim-old-score">6</span>
-          <span class="dim-score">7</span>
-        </div>
-        <span class="dim-arrow up-small">+1</span>
+        <div class="dim-name">进化前读评分</div>
+        <div class="dim-value" data-field="read-score">—</div>
+        <div class="dim-note">9维总分，只用于找毛病</div>
       </div>
     </div>
   </div>
@@ -608,9 +520,9 @@
   <div class="summary-section">
     <div class="summary-header">关键改进</div>
     <div class="summary-items">
-      <div class="summary-item" data-field="improve-1">删掉两段裸模型本来就会的解释，dev-1 产出不再跑题</div>
-      <div class="summary-item" data-field="improve-2">把同一情境的两条路径合成一条，dev-2 少绕 9 次调用</div>
-      <div class="summary-item" data-field="improve-3">补上重试上限这条 agent 推断不出来的规则，检查项多过 2 条</div>
+      <div class="summary-item" data-field="improve-1">—</div>
+      <div class="summary-item" data-field="improve-2">—</div>
+      <div class="summary-item" data-field="improve-3">—</div>
     </div>
   </div>
 
@@ -628,5 +540,22 @@
 
 </div>
 
+<script>
+  // 圆环按「进化后 ÷ 总数」画；卡片高度写到 <html> 上，供 screenshot.mjs 用系统浏览器截图时定窗口大小
+  const text = f => document.querySelector(`[data-field="${f}"]`).textContent.trim();
+  const after = text('checks-after');
+  const ratio = Math.min(1, parseFloat(after) / parseFloat(text('checks-total'))) || 0;
+  const score = document.querySelector('.ring-score');
+  score.textContent = after;
+  if (after.length > 2) score.style.fontSize = '56px';
+  const ring = document.querySelector('.ring-progress');
+  ring.style.strokeDashoffset = 534 * (1 - ratio);
+  if (!ratio) ring.style.display = 'none';
+  const measure = () => {
+    document.documentElement.dataset.cardHeight = Math.ceil(document.querySelector('.card').getBoundingClientRect().height);
+  };
+  measure();
+  document.fonts.ready.then(measure);
+</script>
 </body>
 </html>

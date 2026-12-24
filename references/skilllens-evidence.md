@@ -1,6 +1,6 @@
 # SkillLens 实证基线 + darwin-skill 本机验证数据
 
-> SKILL.md 在「评估 Rubric」章节会引用本文件。需要查论文细节、controlled study 数据、HL 实战案例的具体数字时读这里。
+> 2.x 时期的依据，9维评分标准里失败模式、具体性、黑名单三个维度出自这里。3.x 的依据见 [v3-evidence.md](v3-evidence.md)。
 
 ---
 
@@ -72,72 +72,3 @@ v2 9 维 rubric 强化 dim3/dim5 + 新增 dim9 是 SkillLens 验证过的方向�
 ### 结论
 
 **rubric 能识别 gross degradation（5/5 high confidence）**，但**这不能证明 fine-grained quality difference 也能识别**——SkillLens 的 46.4% 来自细粒度对比，darwin-skill 在细粒度判别上仍有失效风险。**重要决策仍需人审。**
-
----
-
-## HL 实战 high-leverage 案例（来自 results.tsv 真实记录）
-
-### HL-1：显性视觉标记是 dim4 的杠杆
-
-**huashu-gpt-image Round 1**：红线 4 标题前加 🔴 CHECKPOINT + 「禁止交付」→「🛑 STOP」
-- 改动：4 行
-- dim4 变化：6.0 → 9.5（+3.5）
-- 单维度 ROI：每行改动 +0.875 分
-
-**huashu-slide-codex r4**：路径优先级章节插入 🔴🔴🔴 默认路径锁定铁律
-- dim 总分 85 → 持平但避免了「Codex 自我合理化切 Path3 失败」实测翻车
-- 视觉锚是 LLM 解析的关键信号
-
-### HL-2：if-then 三段式 fallback 表
-
-**huashu-gpt-image Round 1**：新增「🛟 失败模式与 fallback 树」章节
-- 改动：3 张表 23 条三段式（触发条件 / 一线修复 / 仍失败兜底）
-  - 单图失败 9 条
-  - 批量生成 9 条
-  - 生成执行层 5 条
-- dim3 变化：6.5 → 10（满分）
-
-**huashu-weread-advisor edit-r2**：SKILL 加 11 行全局异常表 + 4 行数据展示规范 + 4 工作流各加 5-6 行 workflow 特有异常表
-- 共 ~33 个异常场景覆盖
-- dim 总分 81.3 → 87.6（+6.3）
-
-### HL-3：维度相关性（dim2/3/4 是相关簇）
-
-**huashu-gpt-image 实测**：
-- Round 1 攻 dim3（最低 6.5）→ 改成 10
-- 同期 dim2 自动从 7.5 → 9（未单独优化）
-- Round 2 试图单独攻 dim2 → 发现已触顶 9，多此一举
-- **教训**：找最低维度时同时看相关簇短板
-
-### HL-4：触顶后边际收益递减
-
-**huashu-gpt-image Round 2**：+0.15 marginal
-- Round 1: +10.7 分（基线 80.8 → 91.5）
-- Round 2: +0.15 分（91.5 → 91.65）
-- **触顶信号**：连续 2 轮 Δ < 2 → break，避免过度优化
-
-**对比 darwin-skill 早期**：40 次记录 0 revert，部分是因为没有触顶规则，硬凑 MAX_ROUNDS=3 都 keep 了边际改动。
-
----
-
-## 历史 results.tsv 优化记录摘要（截至 2026-05-27）
-
-完整记录见 `results.tsv`。
-
-| skill | 起分 | 终分 | Δ | 模式 |
-|---|---|---|---|---|
-| huashu-research | 40.0 | 73.2 | +33.2 | dry_run |
-| huashu-video-check | 72.1 | 80.5 | +8.4 | dry_run |
-| harness-optimizer | 78.4 | 86.0 | +7.6 | dry_run |
-| freud-skill | 72.5 | 86.0 | +13.5 | dry_run |
-| **claude-design** | **74.5** | **91.0** | **+16.5** | **full_test ✅** |
-| huashu-design | 62.3 | 86.7 | +24.4 | dry_run |
-| huashu-weread-advisor | 76.5 | 91.4 | +14.9 | full_test_informed ✅ |
-| huashu-slide-codex | 82.6 | 85+ | +2~ | mixed |
-| **huashu-gpt-image** | **80.8** | **91.65** | **+10.85** | **full_test ✅（v2 实战）** |
-| **darwin-skill (self-fix)** | **86.05** | **92.05** | **+6.0** | **full_test ✅（自指闭环）** |
-
-**统计**：
-- 平均提升：~+13.5 分
-- 全部 keep（v1 时代 0 revert 印证 rubric 偏松；v2 引入触顶 break 规则）
-- full_test 比例：从 33% 提升到 100%（最近 2 次都是 full_test）

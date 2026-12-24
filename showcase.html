@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>达尔文.skill 3.0 · 只保留实测更好的改动</title>
+<title>达尔文.skill 3.1 · 只保留实测更好的改动</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -659,8 +659,8 @@
 
 <div class="container">
   <section class="hero">
-    <div class="hero-label">达尔文.skill 3.0 · 自主技能进化系统</div>
-    <h1>Darwin.skill<br>3.0</h1>
+    <div class="hero-label">达尔文.skill 3.1 · 自主技能进化系统</div>
+    <h1>Darwin.skill<br>3.1</h1>
     <p class="hero-subtitle">
       <strong>评估</strong> &rarr; <strong>改进</strong> &rarr; <strong>实跑盲评</strong> &rarr; <strong>人类确认</strong> &rarr; <strong>保留或回滚</strong><br>
       棘轮不再看文档写得好不好，只看带着它干活干得怎么样。
@@ -692,12 +692,12 @@
     <h2 class="section-title">核心原则</h2>
     <p class="section-lead">六条规则，防止优化器偏移方向、自我刷分或让skill越改越长。</p>
     <div class="principles-grid">
-      <div class="principle"><div class="principle-num">01</div><h3>裁决看产出，不看文档</h3><p>独立agent带新旧两版skill真的做任务，三位评委盲评产出，A/B顺序逐评委逐测试随机。</p></div>
+      <div class="principle"><div class="principle-num">01</div><h3>裁决看产出，不看文档</h3><p>独立agent带新旧两版skill真的做任务，两位评委盲评产出，看到的A/B顺序正好相反。</p></div>
       <div class="principle"><div class="principle-num">02</div><h3>先测对裸模型的增益</h3><p>带skill和不带各跑一次。裸模型已经会的、带了反而更差的，先在报告里说清楚。</p></div>
-      <div class="principle"><div class="principle-num">03</div><h3>平局归短的那版</h3><p>严格更好才保留；打平且更短也保留；打平不更短、变差或检查项倒退就回滚。</p></div>
+      <div class="principle"><div class="principle-num">03</div><h3>平局归短的那版</h3><p>胜多于负，或打平但检查项通过更多，就保留；都打平时，更短才保留。只是「略好」算平。变差或检查项倒退就回滚。</p></div>
       <div class="principle"><div class="principle-num">04</div><h3>留出集验收</h3><p>测试集分开发集和留出集。改动只看开发集的失败来做，最后用留出集验收，防止迎合测试。</p></div>
       <div class="principle"><div class="principle-num">05</div><h3>事实大于票数</h3><p>评委指出可核实的事实性错误时，先验证再计票。裁决由脚本按固定规则给出。</p></div>
-      <div class="principle"><div class="principle-num">06</div><h3>人在回路</h3><p>每个skill进化完暂停，展示diff、实测结果和报告。没有明确确认，改动不会生效。</p></div>
+      <div class="principle"><div class="principle-num">06</div><h3>人在回路</h3><p>优化前停一次，验收停一次；基线结果不好时加停一次。验收时展示diff、裁决和留出集结果，由你决定留不留。</p></div>
     </div>
   </section>
 </div>
@@ -706,7 +706,7 @@
   <section class="section">
     <div class="section-num">03</div>
     <h2 class="section-title">9维度<br>评估体系</h2>
-    <p class="section-lead">100分，权重与2.x相同。3.0里它只负责诊断和排序：告诉你先改哪里，不决定改动留不留。</p>
+    <p class="section-lead">100分，权重与2.x相同。3.0起它只负责诊断和排序：告诉你先改哪里，不决定改动留不留，改完也不重新打分。</p>
     <div class="rubric-header">
       <div class="rubric-stat"><div class="rubric-stat-num">59</div><div class="rubric-stat-label">结构<br>分值</div></div>
       <div class="rubric-stat"><div class="rubric-stat-num rubric-stat-num--accent">35</div><div class="rubric-stat-label">效果<br>分值</div></div>
@@ -734,14 +734,14 @@
   <section class="section">
     <div class="section-num">04</div>
     <h2 class="section-title">进化流程</h2>
-    <p class="section-lead">六个阶段。阶段内自主运行，阶段之间停下来等人审。</p>
+    <p class="section-lead">六个阶段。优化前和验收时停下来等人审，其余自主运行；基线结果不好时加停一次。</p>
     <div class="phases">
-      <div class="phase"><div class="phase-id">0<span>准备</span></div><div class="phase-body"><h3>体检与范围</h3><p>零token的脚本体检先筛一遍，确定要进化哪些skill。</p><ol class="phase-steps"><li>运行 scripts/darwin.py check，读出错误、警告、提示</li><li>确认范围，创建git分支</li><li>读results.tsv，先看上次回滚过哪些假设</li></ol></div></div>
-      <div class="phase"><div class="phase-id">1<span>测试集</span></div><div class="phase-body"><h3>开发集与留出集</h3><p>没有好测试，优化器就是盲飞。测试带真实输入文件和可核对的检查项，不出问答题。</p><ol class="phase-steps"><li>每个skill至少2条开发集加2条留出集</li><li>存进test-prompts.json，标明split、来源、检查项、输入文件</li><li>提交人审后再继续</li></ol></div></div>
-      <div class="phase"><div class="phase-id">2<span>基线实跑</span></div><div class="phase-body"><h3>带skill对裸跑</h3><p>先回答一个问题：这个skill现在到底有没有用。</p><ol class="phase-steps"><li>独立agent带skill和不带各跑一遍开发集</li><li>三位评委盲评产出，脚本计票得出增益</li><li>独立agent按9维读评，并读执行记录找出实际出问题的地方</li></ol></div></div>
-      <div class="phase"><div class="phase-id">3<span>进化循环</span></div><div class="phase-body"><h3>一轮一个假设</h3><p>最多3轮。改法的优先顺序是删、改、移、加，体积增长要有失败证据。</p><ol class="phase-steps"><li>根据实跑暴露的问题提出一个假设，改SKILL.md并commit</li><li>新旧两版各跑开发集，scripts/darwin.py pair 生成盲评材料</li><li>三位评委盲评，scripts/darwin.py tally 按固定规则裁决</li><li>保留，或用git revert回滚并把假设记进results.tsv</li></ol></div></div>
-      <div class="phase"><div class="phase-id">4<span>验收</span></div><div class="phase-body"><h3>留出集与触发测试</h3><p>防止只在开发集上变好。</p><ol class="phase-steps"><li>终版对原版跑留出集，同样盲评计票</li><li>description有改动时做触发测试，把邻居skill一起放进清单</li><li>能在真实环境跑的再跑一遍</li></ol></div></div>
-      <div class="phase"><div class="phase-id">5<span>报告</span></div><div class="phase-body"><h3>固定七段</h3><p>结论、分数、实测、改动、已验证、未验证、剩余风险。</p><ol class="phase-steps"><li>每条结论带证据等级，E0只读文件到E3真实环境实跑</li><li>没跑过的不写成已验证</li><li>生成成果卡片，等人确认后生效</li></ol></div></div>
+      <div class="phase"><div class="phase-id">0<span>准备</span></div><div class="phase-body"><h3>体检与范围</h3><p>零token的脚本体检先筛一遍，确定要进化哪些skill。</p><ol class="phase-steps"><li>运行 scripts/darwin.py check，读出错误、警告、提示</li><li>读results.tsv，回滚过的改法不再试</li><li>在git仓库里就建分支；不在也能跑，回滚靠快照</li></ol></div></div>
+      <div class="phase"><div class="phase-id">1<span>测试集</span></div><div class="phase-body"><h3>开发集与留出集</h3><p>没有好测试，优化器就是盲飞。测试带真实输入文件和可核对的检查项，不出问答题。</p><ol class="phase-steps"><li>默认2条开发集加2条留出集</li><li>存进test-prompts.json，标明split、来源、检查项、输入文件</li><li>连同不动区、预计子agent数，一次问完再继续</li></ol></div></div>
+      <div class="phase"><div class="phase-id">2<span>基线实跑</span></div><div class="phase-body"><h3>带skill对裸跑</h3><p>先回答一个问题：这个skill现在到底有没有用。</p><ol class="phase-steps"><li>独立agent带skill和不带各跑一遍开发集</li><li>两位评委盲评产出，脚本计票得出增益；另一个agent按9维读评</li><li>多数负或多数平时停下来问用户，否则直接往下走</li></ol></div></div>
+      <div class="phase"><div class="phase-id">3<span>进化循环</span></div><div class="phase-body"><h3>有依据的改动打成一包</h3><p>默认1轮，最多2轮。改法的优先顺序是删、改、移、加，加的内容要对应一条执行证据。</p><ol class="phase-steps"><li>从没通过的检查项、输掉的执行记录和读评里找依据，一次改完</li><li>新版跑开发集，scripts/darwin.py judge 生成盲评材料</li><li>两位评委盲评，scripts/darwin.py tally 按固定规则裁决并记进results.tsv</li><li>保留，或从快照恢复；输了就拆开，只留依据最硬的几处再试</li></ol></div></div>
+      <div class="phase"><div class="phase-id">4<span>验收</span></div><div class="phase-body"><h3>留出集</h3><p>防止只在开发集上变好。</p><ol class="phase-steps"><li>最后保留的版本对原版跑留出集，同样盲评计票</li><li>不通过就建议恢复原版，不看着留出集的结果再改</li><li>给用户看diff、裁决和留出集结果，由他决定留不留</li></ol></div></div>
+      <div class="phase"><div class="phase-id">5<span>报告</span></div><div class="phase-body"><h3>固定七段</h3><p>结论、实测、改动、读评、已验证、未验证、剩余风险。</p><ol class="phase-steps"><li>每条结论带证据等级，E0只读文件到E3真实环境实跑</li><li>没跑过的不写成已验证</li><li>优化完成后生成成果卡片</li></ol></div></div>
     </div>
   </section>
 </div>
@@ -750,7 +750,7 @@
   <section class="section">
     <div class="section-num">05</div>
     <h2 class="section-title">棘轮怎么裁决</h2>
-    <p class="section-lead">一次真实试跑的记录（2026-11-14，一个数据分析skill的副本，2条开发集任务）。3.0不再用总分涨跌当棘轮。</p>
+    <p class="section-lead">一次真实试跑的记录（2026-11-14，一个数据分析skill的副本，2条开发集任务）。3.0起不再用总分涨跌当棘轮。</p>
     <div class="ratchet-viz">
       <div class="ratchet-step"><div class="ratchet-score" style="font-size:22px;letter-spacing:0">1胜1平</div><div style="height:150px" class="ratchet-bar"></div><div class="ratchet-label ratchet-label--baseline">基线</div><div class="ratchet-round">带skill对裸跑</div><div class="ratchet-arrow"></div></div>
       <div class="ratchet-step"><div class="ratchet-score" style="font-size:22px;letter-spacing:0">1胜1平</div><div style="height:170px" class="ratchet-bar"></div><div class="ratchet-label ratchet-label--keep">保留</div><div class="ratchet-round">第1轮：253行细节下沉，体积−31%</div><div class="ratchet-arrow"></div></div>
@@ -779,11 +779,11 @@
         </ul>
       </div>
       <div class="comparison-col comparison-col--highlight">
-        <div class="comparison-tag">3.0</div>
+        <div class="comparison-tag">3.x</div>
         <h3>评委盲评实跑产出</h3>
         <ul class="comparison-list">
           <li><strong>真实执行</strong>：独立agent带两版skill各做一遍任务</li>
-          <li><strong>盲评</strong>：评委不知道哪份是新版，顺序随机</li>
+          <li><strong>盲评</strong>：评委不知道哪份是新版，两位看到的顺序相反</li>
           <li><strong>对裸模型的增益</strong>是第一指标</li>
           <li><strong>平局归短的那版</strong>，体积只在有失败证据时增长</li>
           <li><strong>留出集</strong>验收，防止迎合测试</li>
@@ -800,17 +800,17 @@
     <h2 class="section-title">已知局限</h2>
     <p class="section-lead">这些也写在每份报告里。</p>
     <div class="principles-grid">
-      <div class="principle"><div class="principle-num">01</div><h3>只能发现大差异</h3><p>每个skill只有几条测试，小改进会被运行波动淹没，在3.0里会被判平并回滚。这是有意的取舍。</p></div>
+      <div class="principle"><div class="principle-num">01</div><h3>只能发现大差异</h3><p>每个skill只有几条测试，小改进会被运行波动淹没，常常判平；判平又没变短就会回滚。这是有意的取舍。</p></div>
       <div class="principle"><div class="principle-num">02</div><h3>评委仍是LLM</h3><p>成对比较和随机顺序能抵消一部分偏差，抵消不了全部。</p></div>
       <div class="principle"><div class="principle-num">03</div><h3>触发测试是模拟的</h3><p>和各runtime真实的加载逻辑有出入。</p></div>
-      <div class="principle"><div class="principle-num">04</div><h3>比读文档评审更费token</h3><p>进化模式要派多个独立agent实跑。只想筛一遍现状用体检，不花token。</p></div>
+      <div class="principle"><div class="principle-num">04</div><h3>比读文档评审更费token</h3><p>按2条开发集加2条留出集算，改一轮要派16个独立agent，改两轮20个。只想筛一遍现状用体检，不花token。</p></div>
     </div>
   </section>
 </div>
 
 <div class="container">
   <footer class="footer">
-    <div class="footer-left">Darwin.skill 3.0</div>
+    <div class="footer-left">Darwin.skill 3.1</div>
     <div class="footer-right">灵感源自 Karpathy autoresearch &mdash; <a href="https://github.com/alchaincyf/darwin-skill" style="color:inherit">github.com/alchaincyf/darwin-skill</a></div>
   </footer>
 </div>
